@@ -1,0 +1,210 @@
+<!DOCTYPE html> <!-- 声明文档类型为HTML5 -->
+<html lang="zh-CN"> <!-- 设置页面语言为中文 -->
+<head>
+    <meta charset="UTF-8"> <!-- 设置字符编码为UTF-8，支持中文 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- 移动端适配 -->
+    <title>随机数学题生成器</title> <!-- 网页标题 -->
+    <style>
+        /* 全局重置样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        /* 页面居中和背景色 */
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+        /* 内容容器样式 */
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+        }
+        /* 标题样式 */
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+        /* 按钮基础样式 */
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            background-color: #2c3e50;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: background 0.3s;
+        }
+        /* 按钮悬停效果 */
+        button:hover {
+            background-color: #34495e;
+        }
+        /* 移动端适配 */
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px;
+                max-width: 98vw;
+            }
+            h1 {
+                font-size: 18px;
+            }
+            #problemArea {
+                font-size: 15px;
+                padding: 10px;
+            }
+            button {
+                font-size: 14px;
+                padding: 10px 12px;
+            }
+        }
+        /* 题目显示区样式 */
+        #problemArea {
+            margin: 25px 0;
+            padding: 20px;
+            background-color: #fafafa;
+            border-radius: 5px;
+            font-size: 18px;
+            color: #2c3e50;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        /* 答案输入框样式 */
+        #answerInput {
+            width: 100%;
+            padding: 12px;
+            margin: 15px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            outline: none;
+        }
+        /* 隐藏元素 */
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container"> <!-- 主内容容器 -->
+        <h1>数学题挑战</h1> <!-- 页面主标题 -->
+        <button id="startBtn">点击确定，生成随机数学题</button> <!-- 开始按钮 -->
+        <button id="regenBtn" class="hidden">重新生成题目</button> <!-- 重新生成按钮 -->
+        <!-- 题目显示区 -->
+        <div id="problemArea" class="hidden"></div>
+        <!-- 答案输入区 -->
+        <input type="text" id="answerInput" class="hidden" placeholder="请在此输入你的答案..."> <!-- 答案输入框 -->
+        <textarea id="ideaInput" class="hidden" placeholder="请简要写出你的解题思路..." rows="3" style="width:100%;margin:10px 0;padding:10px;border-radius:5px;border:1px solid #ddd;font-size:15px;"></textarea> <!-- 思路输入框 -->
+        <!-- 提交按钮 -->
+        <button id="submitBtn" class="hidden">提交答案</button>
+        <!-- 答案与解析显示区 -->
+        <div id="resultArea" class="hidden" style="margin-top:15px;text-align:left;"></div>
+    </div>
+
+    <script>
+
+        // 题库变量
+        let mathProblems = [];
+        // 页面加载时异步加载题库
+        fetch('math_problems.json')
+            .then(response => {
+                if (!response.ok) throw new Error('题库加载失败');
+                return response.json();
+            })
+            .then(data => {
+                mathProblems = data;
+            })
+            .catch(err => {
+                alert('题库加载失败，请检查文件！');
+            });
+
+        // 获取DOM元素
+        // 获取页面元素
+        const startBtn = document.getElementById('startBtn'); // 开始按钮
+        const regenBtn = document.getElementById('regenBtn'); // 重新生成按钮
+        const problemArea = document.getElementById('problemArea'); // 题目显示区
+        const answerInput = document.getElementById('answerInput'); // 答案输入框
+        const ideaInput = document.getElementById('ideaInput'); // 思路输入框
+        const submitBtn = document.getElementById('submitBtn'); // 提交按钮
+        const resultArea = document.getElementById('resultArea'); // 答案与解析区
+
+        let currentProblem = null; // 当前题目对象
+
+        // 随机显示一道题目
+        function showRandomProblem() {
+            const randomIndex = Math.floor(Math.random() * mathProblems.length); // 随机索引
+            currentProblem = mathProblems[randomIndex]; // 记录当前题目
+            problemArea.textContent = currentProblem.q; // 显示题目
+            problemArea.classList.remove('hidden');
+            answerInput.classList.remove('hidden');
+            ideaInput.classList.remove('hidden');
+            submitBtn.classList.remove('hidden');
+            regenBtn.classList.remove('hidden');
+            startBtn.classList.add('hidden');
+            answerInput.value = '';
+            ideaInput.value = '';
+            resultArea.classList.add('hidden');
+            resultArea.innerHTML = '';
+            answerInput.focus(); // 聚焦输入
+        }
+
+        // 点击“确定”按钮，生成随机题目
+        startBtn.addEventListener('click', showRandomProblem);
+        // 重新生成题目
+        regenBtn.addEventListener('click', showRandomProblem);
+
+        // 回车提交答案（答案输入框）
+        answerInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                submitBtn.click();
+            }
+        });
+        // 回车提交答案（思路输入框，支持Shift+Enter换行）
+        ideaInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                submitBtn.click();
+            }
+        });
+
+        // 点击“提交答案”按钮，判分并显示解析
+        submitBtn.addEventListener('click', () => {
+            const userAnswer = answerInput.value.trim(); // 用户答案
+            const userIdea = ideaInput.value.trim(); // 用户思路
+            if (userAnswer === '' || userIdea === '') {
+                alert('请填写答案和解题思路！');
+                return;
+            }
+            let html = '';
+            if (currentProblem.auto) {
+                // 自动判分
+                if (userAnswer.replace(/\s/g, '') === currentProblem.a.replace(/\s/g, '')) {
+                    html = `<span style='color:green;font-weight:bold;'>回答正确！</span><br>你的思路：${userIdea}`;
+                } else {
+                    html = `<span style='color:red;font-weight:bold;'>回答错误！</span><br>标准答案：${currentProblem.a}<br>解题过程：${currentProblem.exp}<br>你的思路：${userIdea}`;
+                }
+            } else {
+                // 不自动判分，显示参考答案和解析
+                html = `<span style='color:blue;font-weight:bold;'>本题为开放性题，请参考：</span><br>参考答案：${currentProblem.a}<br>参考思路：${currentProblem.exp}<br>你的思路：${userIdea}`;
+            }
+            resultArea.innerHTML = html; // 显示结果
+            resultArea.classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>
